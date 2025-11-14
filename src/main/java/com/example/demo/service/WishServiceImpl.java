@@ -1,11 +1,14 @@
 package com.example.demo.service;
 import com.example.demo.dto.WishDto;
+import com.example.demo.entity.Category;
+import com.example.demo.entity.User;
 import com.example.demo.entity.Wish;
+import com.example.demo.mapper.WishMapper;
+import com.example.demo.repository.CategoryRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.WishRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -13,25 +16,39 @@ import java.util.List;
 
 public class WishServiceImpl implements WishService {
     private final WishRepository wishRepository;
+    private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
+
+    private final WishMapper wishMapper;
 
     @Override
     public List<WishDto> getWishes() {
         List<Wish> wishes = wishRepository.findAll();
-        List<WishDto> wishesDto = new ArrayList<>();
-
-        wishes.forEach(wish -> {
-            WishDto dto = toDto(wish);
-            wishesDto.add(dto);
-        });
-
-        return wishesDto;
+        return wishMapper.toDtoList(wishes);
     }
 
     @Override
     public WishDto addWish(WishDto dto) {
-        Wish w = toEntity(dto);
-        Wish createWish = wishRepository.save(w);
-        return toDto(createWish);
+        Wish w = wishMapper.toEntity(dto);
+
+        if (dto.getUserId() != null) {
+            User u =  userRepository.findById(dto.getUserId()).orElse(null);
+            if (u == null) {
+                return null;
+            }
+            w.setUser(u);
+        }
+
+        if (dto.getCategoryID() != null) {
+            List<Category> categories = categoryRepository.findAllById(dto.getCategoryID());
+            if (categories == null) {
+                return null;
+            }
+            w.setCategories(categories);
+        }
+
+        Wish created = wishRepository.save(w);
+        return wishMapper.toDto(created);
     }
 
     @Override
@@ -42,7 +59,7 @@ public class WishServiceImpl implements WishService {
             return null;
         }
 
-        return toDto(wish);
+        return wishMapper.toDto(wish);
     }
 
     @Override
@@ -51,14 +68,23 @@ public class WishServiceImpl implements WishService {
         if (update == null) {
             return null;
         }
+        update.setTitle(dto.getWishTitle());
+        update.setDescription(dto.getWishDescription());
 
-        update.setTitle(dto.getTitle());
-        update.setDescription(dto.getDescription());
-        update.setReserved(dto.isReserved());
+        if (dto.getUserId() != null) {
+            User u =  userRepository.findById(dto.getUserId()).orElse(null);
+            if (u == null) {
+                return null;
+            }
+            update.setUser(u);
+        }
+        if (dto.getCategoryID() != null) {
+            List<Category> categories = categoryRepository.findAllById(dto.getCategoryID());
+            update.setCategories(categories);
+        }
+        Wish wish = wishRepository.save(update);
 
-        Wish updatedWish = wishRepository.save(update);
-
-        return toDto(updatedWish);
+        return wishMapper.toDto(wish);
     }
 
     @Override
@@ -71,21 +97,55 @@ public class WishServiceImpl implements WishService {
         return true;
     }
 
-    private WishDto toDto(Wish wish) {
-        WishDto wishDto = new WishDto();
-        wishDto.setId(wish.getId());
-        wishDto.setTitle(wish.getTitle());
-        wishDto.setDescription(wish.getDescription());
-        wishDto.setReserved(wish.isReserved());
-        return wishDto;
+    @Override
+    public WishDto setUser(Long wishID, Long userID) {
+        Wish w = wishRepository.findById(wishID).orElse(null);
+        User u = userRepository.findById(userID).orElse(null);
+        if (w == null ||  u == null) {
+            return null;
+        }
+        w.setUser(u);
+        wishRepository.save(w);
+        return wishMapper.toDto(w);
     }
 
-    private Wish toEntity(WishDto wishDto) {
-        Wish wish = new Wish();
-        wish.setId(wishDto.getId());
-        wish.setTitle(wishDto.getTitle());
-        wish.setDescription(wishDto.getDescription());
-        wish.setReserved(wishDto.isReserved());
-        return wish;
+    @Override
+    public List<WishDto> getWishesByUser(Long userID) {
+        List<Wish> wishes = wishRepository.findByUserId(userID);
+        return wishMapper.toDtoList(wishes);
     }
+
+    @Override
+    public WishDto addCategory(Long WishId, Long CategoryId) {
+        Wish w = wishRepository.findById(WishId).orElse(null);
+        Category c = categoryRepository.findById(CategoryId).orElse(null);
+
+        if (w == null || c == null) {
+            return null;
+        }
+
+        w.getCategories().add(c);
+        return wishMapper.toDto(wishRepository.save(w));
+    }
+
+    @Override
+    public WishDto removeCategory(Long WishId, Long CategoryId) {
+        Wish w = wishRepository.findById(WishId).orElse(null);
+        Category c = categoryRepository.findById(CategoryId).orElse(null);
+
+        if (w == null || c == null) {
+            return null;
+        }
+        w.getCategories().remove(c);
+        Wish wish = wishRepository.save(w);
+        return wishMapper.toDto(wish);
+    }
+
+    @Override
+    public List<WishDto> getWishesByCategory(Long CategoryId) {
+        List<Wish> wishes = wishRepository.findByCategories(CategoryId);
+        return wishMapper.toDtoList(wishes);
+    }
+
+
 }

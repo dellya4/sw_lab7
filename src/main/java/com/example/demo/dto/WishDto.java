@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -12,7 +15,10 @@ import lombok.Setter;
 
 public class WishDto {
     private Long id;
-    private String title;
-    private String description;
-    private boolean reserved;
+    private String wishTitle;
+    private String wishDescription;
+    private boolean wishReserved;
+    private Long userId;
+    private List<Long> categoryID =  new ArrayList<>();
+
 }

@@ -63,4 +63,57 @@ public class WishController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<WishDto>> getWishesByUserId(@PathVariable Long userId){
+        List<WishDto> dto = wishService.getWishesByUser(userId);
+        if(dto.isEmpty()){
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping(value = "category/{categoryId}")
+    public ResponseEntity<List<WishDto>> getWishesByCategory(@PathVariable Long categoryId){
+        List<WishDto> dto = wishService.getWishesByCategory(categoryId);
+        if(dto.isEmpty()){
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return ResponseEntity.ok(dto);
+    }
+
+    @PutMapping("/{wishId}/user/{userId}")
+    public ResponseEntity<WishDto> setUser(
+            @PathVariable Long wishId,
+            @PathVariable Long userId) {
+        WishDto wishDto = wishService.setUser(wishId, userId);
+        if(wishDto == null){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok(wishDto);
+    }
+
+    @PutMapping("/{wishId}/category/{categoryId}")
+    public ResponseEntity<WishDto> setCategory(
+            @PathVariable Long wishId,
+            @PathVariable Long categoryId) {
+        WishDto dto = wishService.addCategory(wishId, categoryId);
+
+        if(dto == null){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok(dto);
+    }
+
+    @DeleteMapping("/{wishId}/category/{categoryId}")
+    public ResponseEntity<WishDto> deleteCategory(
+            @PathVariable Long wishId,
+            @PathVariable Long categoryId) {
+        WishDto dto = wishService.removeCategory(wishId, categoryId);
+
+        if(dto == null){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok(dto);
+    }
 }
