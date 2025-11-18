@@ -7,7 +7,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
-@Table(name = "User")
+@Table(name = "Users")
 @Entity
 @Getter
 @Setter

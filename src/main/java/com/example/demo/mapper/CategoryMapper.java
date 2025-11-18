@@ -16,8 +16,8 @@ public interface CategoryMapper {
     @Mapping(source = "wishList", target = "wishListID", qualifiedByName = "wishListToIdList")
     CategoryDto toDto(Category category);
 
-    @Mapping(source = "categoryN", target = "name")
-    @Mapping(source = "wishListID", target = "wishList", qualifiedByName = "wishListToIdList")
+    @Mapping(source = "categoryName", target = "name")
+    @Mapping(source = "wishListID", target = "wishList", qualifiedByName = "idListToWishList")
     Category toEntity(CategoryDto dto);
 
     List<CategoryDto> toDtoList(List<Category> categories);
@@ -29,5 +29,18 @@ public interface CategoryMapper {
                 .map(Wish::getId)
                 .collect(Collectors.toList());
     }
+
+    @Named("idListToWishList")
+    default List<Wish> idListToWishList(List<Long> ids) {
+        if (ids == null) return null;
+        return ids.stream()
+                .map(id -> {
+                    Wish wish = new Wish();
+                    wish.setId(id);
+                    return wish;
+                })
+                .collect(Collectors.toList());
+    }
+
 
 }

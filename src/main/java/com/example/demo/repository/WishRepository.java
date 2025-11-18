@@ -10,7 +10,7 @@ import java.util.List;
 @Transactional
 @Repository
 public interface WishRepository extends JpaRepository<Wish, Long> {
-    List<Wish> findByCategories(Long CategoryId);
+    List<Wish> findByCategories_Id(Long CategoryId);
     List<Wish> findByUserId(Long userId);
 }
 

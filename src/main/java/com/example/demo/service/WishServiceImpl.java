@@ -39,8 +39,8 @@ public class WishServiceImpl implements WishService {
             w.setUser(u);
         }
 
-        if (dto.getCategoryID() != null) {
-            List<Category> categories = categoryRepository.findAllById(dto.getCategoryID());
+        if (dto.getCategoriesID() != null) {
+            List<Category> categories = categoryRepository.findAllById(dto.getCategoriesID());
             if (categories == null) {
                 return null;
             }
@@ -78,8 +78,8 @@ public class WishServiceImpl implements WishService {
             }
             update.setUser(u);
         }
-        if (dto.getCategoryID() != null) {
-            List<Category> categories = categoryRepository.findAllById(dto.getCategoryID());
+        if (dto.getCategoriesID() != null) {
+            List<Category> categories = categoryRepository.findAllById(dto.getCategoriesID());
             update.setCategories(categories);
         }
         Wish wish = wishRepository.save(update);
@@ -143,7 +143,7 @@ public class WishServiceImpl implements WishService {
 
     @Override
     public List<WishDto> getWishesByCategory(Long CategoryId) {
-        List<Wish> wishes = wishRepository.findByCategories(CategoryId);
+        List<Wish> wishes = wishRepository.findByCategories_Id(CategoryId);
         return wishMapper.toDtoList(wishes);
     }
 

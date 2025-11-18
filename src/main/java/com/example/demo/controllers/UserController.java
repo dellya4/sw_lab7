@@ -18,7 +18,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<UserDto>> getWishById(@RequestParam Long id){
+    public ResponseEntity<List<UserDto>> getAllUsers(){
         List<UserDto> userDtoList = userService.getUsers();
 
         if(userDtoList.isEmpty()){

@@ -13,11 +13,11 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(source = "name", target = "userName")
-    @Mapping(source = "wishes", target = "wishListID", qualifiedByName = "wishesToIdList")
+    @Mapping(source = "wishList", target = "wishListID", qualifiedByName = "wishesToIdList")
     UserDto toDto(User user);
 
     @Mapping(source = "userName", target = "name")
-    @Mapping(source = "wishListID", target = "wishes", qualifiedByName = "wishesToIdList")
+    @Mapping(source = "wishListID", target = "wishList", qualifiedByName = "idListToWishes")
     User toEntity(UserDto dto);
 
     List<UserDto> toDtoList(List<User> users);
@@ -29,5 +29,18 @@ public interface UserMapper {
                 .map(Wish::getId)
                 .collect(Collectors.toList());
     }
+
+    @Named("idListToWishes")
+    default List<Wish> idListToWishes(List<Long> ids) {
+        if (ids == null) return null;
+        return ids.stream()
+                .map(id -> {
+                    Wish wish = new Wish();
+                    wish.setId(id);
+                    return wish;
+                })
+                .collect(Collectors.toList());
+    }
+
 
 }

@@ -1,5 +1,4 @@
 package com.example.demo.dto;
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,6 +18,6 @@ public class WishDto {
     private String wishDescription;
     private boolean wishReserved;
     private Long userId;
-    private List<Long> categoryID =  new ArrayList<>();
+    private List<Long> categoriesID = new ArrayList<>();
 
 }
